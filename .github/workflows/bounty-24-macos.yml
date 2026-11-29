@@ -1,0 +1,20 @@
+name: KV macOS verification
+on:
+  push:
+    branches: [verify/bounty-24-macos]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tcl
+        run: |
+          brew install tcl-tk@8
+          echo "$(brew --prefix tcl-tk@8)/bin" >> "$GITHUB_PATH"
+      - name: Build and test
+        run: |
+          make -j"$(sysctl -n hw.ncpu)"
+          make test
